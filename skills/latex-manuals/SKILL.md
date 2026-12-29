@@ -38,5 +38,6 @@ A project can hold a file `.texlive-snapshot` with one day in it, such as `2026-
 
 - The pin has to be from the same TeX Live year as the installation.
 - On Overleaf, the project's TeX Live version decides (Menu → Settings), not the local one. If the years differ, say so instead of trusting the local manual.
+- On Windows, Git Bash finds `tlmgr` only as `tlmgr.bat`. The script takes care of that itself.
 - MiKTeX has no `tlmgr`, so the script stops there. Use `texdoc <package>` or the manual on `https://ctan.org/pkg/<package>`, and mention that the version can differ.
 - Don't set `tlmgr option docfiles 1` in TinyTeX to get manuals for everything: its default server has none, and updates then fail.

@@ -36,8 +36,9 @@ jobs:
             Windows) which pdftotext || choco install poppler -y ;;
           esac
       - name: Install the packages the tests ask for
+        shell: pwsh # Git Bash on Windows doesn't find tlmgr.bat under the name tlmgr
         run: |
           tlmgr --version
-          tlmgr --repository "$SNAPSHOT" update --self
-          tlmgr --repository "$SNAPSHOT" install siunitx pgf appendix
+          tlmgr --repository $env:SNAPSHOT update --self
+          tlmgr --repository $env:SNAPSHOT install siunitx pgf appendix
       - run: uvx --python 3.12 --with pytest-xdist pytest -n 4 -v
