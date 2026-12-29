@@ -41,4 +41,5 @@ jobs:
           tlmgr --version
           tlmgr --repository $env:SNAPSHOT update --self
           tlmgr --repository $env:SNAPSHOT install siunitx pgf appendix
-      - run: uvx --python 3.12 --with pytest-xdist pytest -n 4 -v
+      # A short folder: Windows allows 260 characters per path, and TikZ has long ones
+      - run: uvx --python 3.12 --with pytest-xdist pytest -n 4 -v --basetemp="$RUNNER_TEMP/t"
