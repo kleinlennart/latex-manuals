@@ -20,13 +20,6 @@ npx skills add kleinlennart/latex-manuals
 gh skill install kleinlennart/latex-manuals latex-manuals --scope project
 ```
 
-To install a fixed [release](https://github.com/kleinlennart/latex-manuals/releases):
-
-```sh
-npx skills add kleinlennart/latex-manuals#v1.0.0
-gh skill install kleinlennart/latex-manuals latex-manuals@v1.0.0 --scope project
-```
-
 Commit the new files. The skill then belongs to the paper, and your coauthors have the same version. Your agent uses it when it writes LaTeX, or when you ask about a package.
 
 It needs Python 3.9 or newer, `tlmgr` (part of TeX Live and TinyTeX, not of MiKTeX), and `pdftotext` for manuals that are only a PDF (`brew install poppler`, `apt install poppler-utils`, or `choco install poppler`).
