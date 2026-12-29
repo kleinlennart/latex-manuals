@@ -57,16 +57,22 @@ def remote(repository):
 
 def info(*packages, repository=None):
     """{package: (revision, version)} of the installation, or of a repository."""
+    # JSON, because --data takes a list with commas, and tlmgr.bat on Windows splits its arguments there.
     where = remote(repository) if repository else []
     only = [] if repository else ["--only-installed"]
-    data = "name,remoterev,cat-version" if repository else "name,localrev,cat-version"
-    code, out, err = run("tlmgr", *where, "info", *only, "--data", data, *packages)
-    if repository and code and "do not include the version of the local" in err:
+    _, out, err = run("tlmgr", *where, "info", *only, "--json", *packages)
+    if "do not include the version of the local" in out + err:
         raise OtherYear(repository)
-    rows = [line.split(",", 2) for line in out.splitlines() if line.count(",") >= 2]
-    if repository and code and not rows:
-        sys.exit(f"Cannot read {repository}\n{err.strip()[-500:]}")
-    return {name: (int(revision), version) for name, revision, version in rows if revision.isdigit() and int(revision)}
+    try:
+        found = json.loads(out[out.index("[") :])
+    except ValueError:  # no JSON at all
+        sys.exit(f"Cannot read {repository or 'the installed packages'}\n{(err or out).strip()[-500:]}")
+    revision = "rrev" if repository else "lrev"
+    return {
+        p["name"]: (int(p[revision]), (p.get("cataloguedata") or {}).get("version") or "")
+        for p in found
+        if p.get(revision)
+    }
 
 
 def snapshot(day):
@@ -104,8 +110,10 @@ def pinned(package, day):
     file = cache() / f"{day}.json"
     known = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
     if package not in known:
-        revision, version = info(package, repository=snapshot(day)).get(package, (0, ""))
-        known[package] = [revision, version]
+        there = info(package, repository=snapshot(day))
+        if package not in there:
+            sys.exit(f"{package} is not in the TeX Live of {day}")
+        known[package] = there[package]
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(json.dumps(known, indent=2), encoding="utf-8")
     return known[package]
@@ -184,7 +192,7 @@ def show(name, day):
     main = {name, package, f"{package}-doc", f"{package}-manual"}
     texts.sort(key=lambda f: (f.stem not in main or f.name in README, -lines[f]))  # the manual itself first
     label = package if package == name else f"{name} (part of {package})"
-    print(f"{label} {version}, r{revision}, {f'pinned to {day}' if day else 'as installed'}")
+    print(f"{label} {version}".rstrip() + f", r{revision}, {f'pinned to {day}' if day else 'as installed'}")
     for file in texts[:8]:
         print(f"  {lines[file]:>5} lines  {file}")
     if len(texts) > 8:
