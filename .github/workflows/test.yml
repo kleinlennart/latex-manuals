@@ -1,0 +1,43 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      # One fixed TeX Live, so that a new version doesn't change the result
+      TINYTEX_VERSION: 2026.12
+      SNAPSHOT: https://www.texlive.info/tlnet-archive/2026/12/05/tlnet
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: r-lib/actions/setup-tinytex@v2
+      - name: Install pdftotext
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get install -y poppler-utils ;;
+            macOS) brew install poppler ;;
+            Windows) which pdftotext || choco install poppler -y ;;
+          esac
+      - name: Install the packages the tests ask for
+        run: |
+          tlmgr --version
+          tlmgr --repository "$SNAPSHOT" update --self
+          tlmgr --repository "$SNAPSHOT" install siunitx pgf appendix
+      - run: uvx --python 3.12 --with pytest-xdist pytest -n 4 -v
