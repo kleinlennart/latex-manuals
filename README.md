@@ -12,13 +12,15 @@ tikz (part of pgf) 3.1.12, r79866, as installed
 
 ## Install
 
+Run this in the repo of your paper:
+
 ```sh
 npx skills add kleinlennart/latex-manuals
 # or, with the GitHub CLI
-gh skill install kleinlennart/latex-manuals latex-manuals
+gh skill install kleinlennart/latex-manuals latex-manuals --scope project
 ```
 
-Add `-g` (or `--scope user`) to install it for all projects. Your agent then uses it when it writes LaTeX, or when you ask about a package.
+Commit the new files. The skill then belongs to the paper, and your coauthors have the same version. Your agent uses it when it writes LaTeX, or when you ask about a package.
 
 It needs Python 3.9 or newer, `tlmgr` (part of TeX Live and TinyTeX, not of MiKTeX), and `pdftotext` for manuals that are only a PDF (`brew install poppler`, `apt install poppler-utils`, or `choco install poppler`).
 
