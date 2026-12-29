@@ -136,10 +136,12 @@ def download(package, revision, tree, day):
         tree.parent.mkdir(parents=True, exist_ok=True)
         user = ["--usermode", "--usertree", tree]
         run("tlmgr", *user, "init-usertree")
-        run("tlmgr", *user, "--repository", place, "install", "--no-depends", "--with-doc", package)
+        code, out, err = run("tlmgr", *user, "--repository", place, "install", "--no-depends", "--with-doc", package)
         if (tree / "doc").is_dir():
             return True
         shutil.rmtree(tree, ignore_errors=True)
+        print(f"tlmgr could not download {package} (exit {code}):\n{(out + err).strip()[-1500:]}")
+        return False
     return False
 
 
